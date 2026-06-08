@@ -1,4 +1,4 @@
-import { memo, useCallback, useMemo, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import type { GestureSample } from "../../hooks/useGestureRecording";
 import { simplifyGestureSamples } from "../../utils/rdpSimplify";
 import { inferAllEases } from "../../utils/inferEase";
@@ -25,11 +25,14 @@ export const GesturePreviewPanel = memo(function GesturePreviewPanel({
 }: GesturePreviewPanelProps) {
   const [epsilon, setEpsilon] = useState(5);
 
-  const simplified = useMemo(() => {
-    const result = simplifyGestureSamples(samples, totalDuration, epsilon);
-    onSimplifiedChange?.(result);
-    return result;
-  }, [samples, totalDuration, epsilon, onSimplifiedChange]);
+  const simplified = useMemo(
+    () => simplifyGestureSamples(samples, totalDuration, epsilon),
+    [samples, totalDuration, epsilon],
+  );
+
+  useEffect(() => {
+    onSimplifiedChange?.(simplified);
+  }, [simplified, onSimplifiedChange]);
 
   const eases = useMemo(() => {
     const pcts = Array.from(simplified.keys()).sort((a, b) => a - b);
